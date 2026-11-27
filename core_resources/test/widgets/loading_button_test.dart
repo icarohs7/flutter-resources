@@ -1,5 +1,6 @@
 import 'package:core_resources/core_resources.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -11,15 +12,17 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: HookBuilder(builder: (context) {
-              final loading = useValueListenable(isLoading);
+            child: HookBuilder(
+              builder: (context) {
+                final loading = useValueListenable(isLoading);
 
-              return LoadingElevatedButton(
-                onPressed: () => count++,
-                isLoading: loading,
-                child: const Text('Test'),
-              );
-            }),
+                return LoadingElevatedButton(
+                  onPressed: () => count++,
+                  isLoading: loading,
+                  child: const Text('Test'),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -47,15 +50,17 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: HookBuilder(builder: (context) {
-              final loading = useValueListenable(isLoading);
+            child: HookBuilder(
+              builder: (context) {
+                final loading = useValueListenable(isLoading);
 
-              return LoadingFilledButton(
-                onPressed: () => count++,
-                isLoading: loading,
-                child: const Text('Test'),
-              );
-            }),
+                return LoadingFilledButton(
+                  onPressed: () => count++,
+                  isLoading: loading,
+                  child: const Text('Test'),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -83,15 +88,17 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: HookBuilder(builder: (context) {
-              final loading = useValueListenable(isLoading);
+            child: HookBuilder(
+              builder: (context) {
+                final loading = useValueListenable(isLoading);
 
-              return LoadingTextButton(
-                onPressed: () => count++,
-                isLoading: loading,
-                child: const Text('Test'),
-              );
-            }),
+                return LoadingTextButton(
+                  onPressed: () => count++,
+                  isLoading: loading,
+                  child: const Text('Test'),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -119,15 +126,17 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: HookBuilder(builder: (context) {
-              final loading = useValueListenable(isLoading);
+            child: HookBuilder(
+              builder: (context) {
+                final loading = useValueListenable(isLoading);
 
-              return LoadingFloatingActionButton(
-                onPressed: () => count++,
-                isLoading: loading,
-                child: const Text('Test'),
-              );
-            }),
+                return LoadingFloatingActionButton(
+                  onPressed: () => count++,
+                  isLoading: loading,
+                  child: const Text('Test'),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -155,15 +164,17 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: Center(
-            child: HookBuilder(builder: (context) {
-              final loading = useValueListenable(isLoading);
+            child: HookBuilder(
+              builder: (context) {
+                final loading = useValueListenable(isLoading);
 
-              return LoadingIconButton(
-                onPressed: () => count++,
-                isLoading: loading,
-                icon: const Icon(Icons.add),
-              );
-            }),
+                return LoadingIconButton(
+                  onPressed: () => count++,
+                  isLoading: loading,
+                  icon: const Icon(Icons.add),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -182,4 +193,39 @@ void main() {
     await tester.tap(find.byType(LoadingIconButton));
     expect(count, 1);
   });
+
+  final loadingButtons = <String, Widget Function(VoidCallback onPressed)>{
+    'LoadingElevatedButton': (onPressed) =>
+        LoadingElevatedButton(onPressed: onPressed, isLoading: true, child: const Text('Test')),
+    'LoadingFilledButton': (onPressed) =>
+        LoadingFilledButton(onPressed: onPressed, isLoading: true, child: const Text('Test')),
+    'LoadingTextButton': (onPressed) =>
+        LoadingTextButton(onPressed: onPressed, isLoading: true, child: const Text('Test')),
+    'LoadingFloatingActionButton': (onPressed) => LoadingFloatingActionButton(
+      onPressed: onPressed,
+      isLoading: true,
+      child: const Text('Test'),
+    ),
+    'LoadingIconButton': (onPressed) =>
+        LoadingIconButton(onPressed: onPressed, isLoading: true, icon: const Icon(Icons.add)),
+  };
+
+  for (final MapEntry(key: name, value: build) in loadingButtons.entries) {
+    testWidgets('$name ignores keyboard activation while loading', (tester) async {
+      var count = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: Center(child: build(() => count++))),
+        ),
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+
+      expect(count, 0);
+    });
+  }
 }

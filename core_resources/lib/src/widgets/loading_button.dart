@@ -18,7 +18,7 @@ class const LoadingElevatedButton({
     return AbsorbPointer(
       absorbing: isLoading,
       child: ElevatedButton(
-        onPressed: onPressed,
+        onPressed: _whileIdle(onPressed, isLoading),
         style: style,
         child: _ButtonContent(
           isLoading: isLoading,
@@ -51,7 +51,7 @@ class const LoadingFilledButton({
     return AbsorbPointer(
       absorbing: isLoading,
       child: FilledButton(
-        onPressed: onPressed,
+        onPressed: _whileIdle(onPressed, isLoading),
         style: style,
         child: _ButtonContent(
           isLoading: isLoading,
@@ -81,7 +81,7 @@ class const LoadingTextButton({
     return AbsorbPointer(
       absorbing: isLoading,
       child: TextButton(
-        onPressed: onPressed,
+        onPressed: _whileIdle(onPressed, isLoading),
         style: style,
         child: _ButtonContent(
           isLoading: isLoading,
@@ -116,7 +116,7 @@ class const LoadingFloatingActionButton({
       child: FloatingActionButton(
         backgroundColor: backgroundColor,
         foregroundColor: foregroundColor,
-        onPressed: onPressed,
+        onPressed: _whileIdle(onPressed, isLoading),
         shape: shape,
         child: _ButtonContent(
           isLoading: isLoading,
@@ -148,7 +148,7 @@ class const LoadingIconButton({
     return AbsorbPointer(
       absorbing: isLoading,
       child: IconButton(
-        onPressed: onPressed,
+        onPressed: _whileIdle(onPressed, isLoading),
         color: color,
         padding: padding,
         icon: _ButtonContent(
@@ -200,3 +200,8 @@ class const _ButtonContent({
     );
   }
 }
+
+void Function()? _whileIdle(void Function()? onPressed, bool isLoading) =>
+    isLoading && onPressed != null ? _ignorePress : onPressed;
+
+void _ignorePress() {}
